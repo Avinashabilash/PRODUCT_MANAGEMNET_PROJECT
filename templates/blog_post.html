@@ -1,0 +1,153 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<div class="header" style="flex-direction: column; align-items: flex-start; gap: 15px;">
+    <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+        <div>
+            <a href="/blog" class="btn btn-outline" style="margin-bottom: 10px;">
+                <i class="fas fa-arrow-left"></i> Back to Blog
+            </a>
+            <h1>{{ post.title }}</h1>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-outline">
+                <i class="fas fa-share-alt"></i> Share
+            </button>
+            <button class="btn btn-outline">
+                <i class="far fa-bookmark"></i> Save
+            </button>
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 20px; align-items: center; color: #666;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #4361ee, #3a0ca3); 
+                        border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                {{ post.author[0] }}
+            </div>
+            <div>
+                <div style="font-weight: 500;">{{ post.author }}</div>
+                <div style="font-size: 14px;">Published on {{ post.published_date }}</div>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 15px;">
+            <span style="background: #e9ecef; padding: 5px 15px; border-radius: 20px;">
+                {{ post.category }}
+            </span>
+            <span style="display: flex; align-items: center; gap: 5px;">
+                <i class="far fa-clock"></i> {{ post.read_time }} read
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Blog Content -->
+<div class="card">
+    <div style="margin-bottom: 30px;">
+        <img src="{{ post.image_url }}" 
+             alt="{{ post.title }}" 
+             style="width: 100%; height: 400px; object-fit: cover; border-radius: 12px;">
+    </div>
+    
+    <article style="max-width: 800px; margin: 0 auto; line-height: 1.8;">
+        <div style="font-size: 18px; color: #555; margin-bottom: 40px;">
+            {{ post.content }}
+        </div>
+        
+        <!-- Extended Content -->
+        <div style="margin: 40px 0;">
+            <h3>Key Takeaways</h3>
+            <ul style="padding-left: 20px; margin: 20px 0;">
+                <li style="margin-bottom: 10px;">Product management involves overseeing all stages of a product's lifecycle</li>
+                <li style="margin-bottom: 10px;">Effective inventory management reduces costs and improves efficiency</li>
+                <li style="margin-bottom: 10px;">Supplier relationships are crucial for quality and timely delivery</li>
+                <li style="margin-bottom: 10px;">Regular audits and updates keep product information accurate</li>
+            </ul>
+        </div>
+        
+        <!-- Tags -->
+        <div style="margin-top: 40px; padding-top: 30px; border-top: 1px solid #eee;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                {% for tag in post.tags %}
+                <span style="background: #f8f9fa; padding: 8px 16px; border-radius: 20px;">
+                    #{{ tag }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+    </article>
+</div>
+
+<!-- Related Posts -->
+{% if related_posts %}
+<div class="card">
+    <h2 style="margin-bottom: 25px;">Related Articles</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+        {% for related in related_posts %}
+        <div style="border: 1px solid #eee; border-radius: 12px; overflow: hidden; transition: transform 0.3s;">
+            <div style="height: 150px; overflow: hidden;">
+                <img src="{{ related.image_url }}" 
+                     alt="{{ related.title }}" 
+                     style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div style="padding: 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12px;">
+                    <span style="color: #666;">{{ related.category }}</span>
+                    <span style="color: #666;">{{ related.read_time }}</span>
+                </div>
+                <h4 style="margin-bottom: 10px;">
+                    <a href="/blog/{{ related.slug }}" style="color: inherit; text-decoration: none;">
+                        {{ related.title }}
+                    </a>
+                </h4>
+                <p style="color: #666; font-size: 14px; line-height: 1.5;">
+                    {{ related.content[:100] }}...
+                </p>
+                <div style="margin-top: 15px; font-size: 12px; color: #666;">
+                    {{ related.published_date }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Comments Section -->
+<div class="card">
+    <h2 style="margin-bottom: 25px;">Comments ({{ post.id * 3 }})</h2>
+    
+    <div style="margin-bottom: 30px;">
+        <textarea class="form-control" 
+                  placeholder="Add a comment..." 
+                  rows="4"
+                  style="margin-bottom: 15px;"></textarea>
+        <button class="btn btn-primary">Post Comment</button>
+    </div>
+    
+    <!-- Sample Comments -->
+    <div style="border-top: 1px solid #eee; padding-top: 20px;">
+        <div style="display: flex; gap: 15px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #f0f0f0;">
+            <div style="width: 40px; height: 40px; background: #e9ecef; border-radius: 50%;"></div>
+            <div style="flex: 1;">
+                <div style="font-weight: 500; margin-bottom: 5px;">Michael Chen</div>
+                <div style="color: #666; font-size: 14px; margin-bottom: 10px;">2 days ago</div>
+                <p>Great article! The insights on inventory management were particularly helpful for our team.</p>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 15px;">
+            <div style="width: 40px; height: 40px; background: #e9ecef; border-radius: 50%;"></div>
+            <div style="flex: 1;">
+                <div style="font-weight: 500; margin-bottom: 5px;">Sarah Williams</div>
+                <div style="color: #666; font-size: 14px; margin-bottom: 10px;">1 week ago</div>
+                <p>Could you elaborate more on supplier evaluation criteria? That would be very useful.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

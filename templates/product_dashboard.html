@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+
+{% block title %}Product Dashboard{% endblock %}
+
+{% block content %}
+<div class="header">
+    <div>
+        <h1>Product Management</h1>
+        <p style="color: #666; margin-top: 5px;">Manage your products, inventory, and suppliers</p>
+    </div>
+    <div class="header-actions">
+        <a href="/products/create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Product
+        </a>
+        <button class="btn btn-outline">
+            <i class="fas fa-download"></i> Export
+        </button>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="search-filter">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <form action="/products" method="get" style="display: inline;">
+            <input type="text" name="search" value="{{ search_query }}" 
+                   class="form-control" placeholder="Search products..." 
+                   onchange="this.form.submit()">
+        </form>
+    </div>
+    
+    <select class="form-control filter-select" onchange="window.location.href=this.value ? '/products?category=' + this.value : '/products'">
+        <option value="">All Categories</option>
+        {% for category in categories %}
+        <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>
+            {{ category }}
+        </option>
+        {% endfor %}
+    </select>
+    
+    <select class="form-control filter-select" onchange="window.location.href=this.value ? '/products?status=' + this.value : '/products'">
+        <option value="">All Status</option>
+        <option value="Available" {% if selected_status == 'Available' %}selected{% endif %}>Available</option>
+        <option value="Out of Stock" {% if selected_status == 'Out of Stock' %}selected{% endif %}>Out of Stock</option>
+        <option value="Low Stock" {% if selected_status == 'Low Stock' %}selected{% endif %}>Low Stock</option>
+    </select>
+</div>
+
+<!-- Quick Stats -->
+<div class="quick-stats">
+    <div class="stat-card">
+        <div class="stat-value">{{ products|length }}</div>
+        <div class="stat-label">Total Products</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">
+            {{ products|selectattr('product_status', 'equalto', 'Available')|list|length }}
+        </div>
+        <div class="stat-label">Available</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">
+            {{ products|selectattr('product_status', 'equalto', 'Out of Stock')|list|length }}
+        </div>
+        <div class="stat-label">Out of Stock</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${{ products|sum(attribute='product_price')|round(2) }}</div>
+        <div class="stat-label">Total Value</div>
+    </div>
+</div>
+
+<!-- Products Table -->
+<div class="card">
+    <div class="card-header">
+        <h2>Products List</h2>
+        <span style="color: #666;">Showing {{ products|length }} products</span>
+    </div>
+    
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Supplier</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>#{{ product.product_id }}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            {% if product.product_image %}
+                            <img src="{{ product.product_image }}" alt="{{ product.product_name }}" 
+                                 style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                            {% else %}
+                            <div style="width: 40px; height: 40px; background: #e9ecef; border-radius: 4px; 
+                                        display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-box" style="color: #666;"></i>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <strong>{{ product.product_name }}</strong>
+                                {% if product.offer %}
+                                <div style="font-size: 12px; color: #ff6b6b;">{{ product.offer }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ product.product_category }}</td>
+                    <td>${{ product.product_price }}</td>
+                    <td>{{ product.stock_in }} units</td>
+                    <td>
+                        <span class="badge badge-{{ product.product_status|lower|replace(' ', '-') }}">
+                            {{ product.product_status }}
+                        </span>
+                    </td>
+                    <td>{{ product.supplier_name or 'N/A' }}</td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <a href="/products/{{ product.product_id }}" class="btn btn-sm btn-outline">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button onclick="updateStatus({{ product.product_id }})" 
+                                    class="btn btn-sm btn-outline">
+                                <i class="fas fa-sync"></i>
+                            </button>
+                            <button onclick="confirmDelete({{ product.product_id }}, '{{ product.product_name }}')" 
+                                    class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if not products %}
+    <div style="text-align: center; padding: 40px; color: #666;">
+        <i class="fas fa-box-open" style="font-size: 48px; margin-bottom: 20px;"></i>
+        <h3>No products found</h3>
+        <p>Add your first product to get started</p>
+        <a href="/products/create" class="btn btn-primary" style="margin-top: 20px;">
+            <i class="fas fa-plus"></i> Add Product
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
