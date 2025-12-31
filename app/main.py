@@ -6,7 +6,7 @@ import uvicorn
 import os
 
 from .database import engine, get_db
-from .models import *
+from . import models
 from .routers import product, blog
 
 # Create database tables
@@ -29,23 +29,6 @@ async def home(request: Request):
     """Home page redirecting to products dashboard"""
     from fastapi.responses import RedirectResponse
     return RedirectResponse(url="/products")
-
-@app.get("/dashboard", response_class=HTMLResponse)
-async def dashboard(request: Request):
-    """Dashboard overview page"""
-    context = {
-        "request": request,
-        "page_title": "Dashboard Overview",
-        "stats": {
-            "total_products": 45,
-            "low_stock": 12,
-            "out_of_stock": 3,
-            "total_value": 12560.50,
-            "categories": 6,
-            "suppliers": 15
-        }
-    }
-    return templates.TemplateResponse("dashboard.html", context)
 
 @app.get("/api/health")
 async def health_check():

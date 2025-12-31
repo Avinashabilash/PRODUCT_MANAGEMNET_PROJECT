@@ -18,7 +18,6 @@
     </div>
 </div>
 
-<!-- Search and Filter -->
 <div class="search-filter">
     <div class="search-box">
         <i class="fas fa-search"></i>
@@ -29,7 +28,7 @@
         </form>
     </div>
     
-    <select class="form-control filter-select" onchange="window.location.href=this.value ? '/products?category=' + this.value : '/products'">
+    <select class="form-control filter-select" onchange="window.location.href='/products?category=' + this.value + '&search={{ search_query }}&status={{ selected_status }}'">
         <option value="">All Categories</option>
         {% for category in categories %}
         <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>
@@ -38,7 +37,7 @@
         {% endfor %}
     </select>
     
-    <select class="form-control filter-select" onchange="window.location.href=this.value ? '/products?status=' + this.value : '/products'">
+    <select class="form-control filter-select" onchange="window.location.href='/products?status=' + this.value + '&search={{ search_query }}&category={{ selected_category }}'">
         <option value="">All Status</option>
         <option value="Available" {% if selected_status == 'Available' %}selected{% endif %}>Available</option>
         <option value="Out of Stock" {% if selected_status == 'Out of Stock' %}selected{% endif %}>Out of Stock</option>
@@ -46,37 +45,36 @@
     </select>
 </div>
 
-<!-- Quick Stats -->
 <div class="quick-stats">
     <div class="stat-card">
-        <div class="stat-value">{{ products|length }}</div>
+        <div class="stat-value">{{ total_count or products|length }}</div>
         <div class="stat-label">Total Products</div>
     </div>
     <div class="stat-card">
         <div class="stat-value">
-            {{ products|selectattr('product_status', 'equalto', 'Available')|list|length }}
+            {{ available_count or products|selectattr('product_status', 'equalto', 'Available')|list|length }}
         </div>
         <div class="stat-label">Available</div>
     </div>
     <div class="stat-card">
         <div class="stat-value">
-            {{ products|selectattr('product_status', 'equalto', 'Out of Stock')|list|length }}
+            {{ out_of_stock_count or products|selectattr('product_status', 'equalto', 'Out of Stock')|list|length }}
         </div>
         <div class="stat-label">Out of Stock</div>
     </div>
     <div class="stat-card">
-        <div class="stat-value">${{ products|sum(attribute='product_price')|round(2) }}</div>
+        <div class="stat-value">${{ total_value or products|sum(attribute='product_price')|round(2) }}</div>
         <div class="stat-label">Total Value</div>
     </div>
 </div>
 
-<!-- Products Table -->
 <div class="card">
     <div class="card-header">
         <h2>Products List</h2>
-        <span style="color: #666;">Showing {{ products|length }} products</span>
+        <span style="color: #666;">Showing {{ products|length }} items</span>
     </div>
     
+    {% if products %}
     <div class="table-container">
         <table class="table">
             <thead>
@@ -88,7 +86,7 @@
                     <th>Stock</th>
                     <th>Status</th>
                     <th>Supplier</th>
-                    <th>Actions</th>
+                    <th style="text-align: right;">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -124,16 +122,17 @@
                     </td>
                     <td>{{ product.supplier_name or 'N/A' }}</td>
                     <td>
-                        <div style="display: flex; gap: 8px;">
-                            <a href="/products/{{ product.product_id }}" class="btn btn-sm btn-outline">
+                        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                            <a href="/products/{{ product.product_id }}/view" class="btn btn-sm btn-outline" title="View">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="/products/edit/{{ product.product_id }}" class="btn btn-sm btn-outline" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
-                            <button onclick="updateStatus({{ product.product_id }})" 
-                                    class="btn btn-sm btn-outline">
+                            <button onclick="updateStatus({{ product.product_id }})" class="btn btn-sm btn-outline" title="Sync">
                                 <i class="fas fa-sync"></i>
                             </button>
-                            <button onclick="confirmDelete({{ product.product_id }}, '{{ product.product_name }}')" 
-                                    class="btn btn-sm btn-danger">
+                            <button onclick="confirmDelete({{ product.product_id }}, '{{ product.product_name }}')" class="btn btn-sm btn-danger" title="Delete">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -143,8 +142,32 @@
             </tbody>
         </table>
     </div>
-    
-    {% if not products %}
+
+    <div class="pagination-container" style="padding: 20px; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+        <div style="color: #666; font-size: 14px;">
+            Page <strong>{{ current_page }}</strong> of {{ total_pages }}
+        </div>
+        <div style="display: flex; gap: 5px;">
+            {% if current_page > 1 %}
+            <a href="/products?page={{ current_page - 1 }}&search={{ search_query }}&category={{ selected_category }}&status={{ selected_status }}" 
+               class="btn btn-sm btn-outline">Previous</a>
+            {% endif %}
+
+            {% for p in range(1, total_pages + 1) %}
+                <a href="/products?page={{ p }}&search={{ search_query }}&category={{ selected_category }}&status={{ selected_status }}" 
+                   class="btn btn-sm {% if p == current_page %}btn-primary{% else %}btn-outline{% endif %}">
+                    {{ p }}
+                </a>
+            {% endfor %}
+
+            {% if current_page < total_pages %}
+            <a href="/products?page={{ current_page + 1 }}&search={{ search_query }}&category={{ selected_category }}&status={{ selected_status }}" 
+               class="btn btn-sm btn-outline">Next</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% else %}
     <div style="text-align: center; padding: 40px; color: #666;">
         <i class="fas fa-box-open" style="font-size: 48px; margin-bottom: 20px;"></i>
         <h3>No products found</h3>

@@ -463,3 +463,28 @@ body {
         min-width: 100%;
     }
 }
+
+.pagination-buttons .btn {
+    min-width: 35px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+    border: 1px solid #007bff;
+}
+
+.btn-outline {
+    background-color: transparent;
+    border: 1px solid #dee2e6;
+    color: #333;
+}
+
+.btn-outline:hover {
+    background-color: #f8f9fa;
+}

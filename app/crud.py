@@ -1,9 +1,7 @@
-from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_
 from typing import List, Optional
-from .models import *
-
-from .schemas import *
+from sqlalchemy.orm import Session
+from . import models, schemas   
 from datetime import datetime
 
 def get_product(db: Session, product_id: int):
@@ -34,6 +32,20 @@ def delete_product(db: Session, product_id: int):
     if db_product:
         db.delete(db_product)
         db.commit()
+    return db_product
+
+def update_product_patch(db: Session, product_id: int, product_update: schemas.ProductUpdate):
+    db_product = get_product(db, product_id)
+    if not db_product:
+        return None
+
+    update_data = product_update.dict(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(db_product, key, value)
+
+    db.commit()
+    db.refresh(db_product)
     return db_product
 
 def search_products(

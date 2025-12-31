@@ -4,8 +4,8 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from datetime import datetime
-import models
-from database import get_db
+from .. import models
+from ..database import get_db
 
 router = APIRouter(prefix="/blog", tags=["blog"])
 templates = Jinja2Templates(directory="templates")

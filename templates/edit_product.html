@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+
+{% block title %}Edit: {{ product.product_name }}{% endblock %}
+
+{% block content %}
+
+<!-- ================= HEADER ================= -->
+
+<div class="header">
+    <div class="product-header">
+        <div>
+            <h1 class="product-title">
+                Edit Product
+                <span class="product-id">ID: #{{ product.product_id }}</span>
+            </h1>
+            <span class="product-category">{{ product.product_category }}</span>
+        </div>
+
+```
+    {% if product.offer %}
+    <div class="offer-badge">{{ product.offer }}</div>
+    {% endif %}
+</div>
+
+<div class="header-actions">
+    <a href="/products/{{ product.product_id }}" class="btn btn-outline">
+        <i class="fas fa-arrow-left"></i> Cancel
+    </a>
+
+    <button type="submit" form="editProductForm" class="btn btn-success">
+        <i class="fas fa-save"></i> Save Changes
+    </button>
+</div>
+```
+
+</div>
+
+<!-- ================= EDIT FORM ================= -->
+
+<form id="editProductForm" method="post" action="/products/edit/{{ product.product_id }}" class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-edit"></i> Edit Product Details</h2>
+    </div>
+
+```
+<div class="card-body">
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Product Name</label>
+            <input type="text" name="product_name" class="form-control"
+                   value="{{ product.product_name }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Category</label>
+            <select name="product_category" class="form-control" required>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if cat == product.product_category %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Description</label>
+        <textarea name="product_description" class="form-control" rows="4">{{ product.product_description or '' }}</textarea>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Price</label>
+            <input type="number" step="0.01" name="product_price" class="form-control"
+                   value="{{ product.product_price }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Stock</label>
+            <input type="number" name="stock_in" class="form-control"
+                   value="{{ product.stock_in or 0 }}">
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select name="product_status" class="form-control">
+                {% for status in statuses %}
+                <option value="{{ status }}" {% if status == product.product_status %}selected{% endif %}>
+                    {{ status }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Supplier Name</label>
+            <input type="text" name="supplier_name" class="form-control"
+                   value="{{ product.supplier_name or '' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Expiry Date</label>
+            <input type="date" name="expiry_date" class="form-control"
+                   value="{{ product.expiry_date.strftime('%Y-%m-%d') if product.expiry_date else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Offer</label>
+            <input type="text" name="offer" class="form-control"
+                   value="{{ product.offer or '' }}">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Product Image URL</label>
+        <input type="url" name="product_image" class="form-control"
+               value="{{ product.product_image or '' }}">
+    </div>
+
+</div>
+```
+
+</form>
+
+<!-- ================= DANGER ZONE ================= -->
+
+<div class="card" style="border:1px solid #f5c6cb;">
+    <div class="card-header" style="background:#fff5f5;">
+        <h2 style="color:#c82333;"><i class="fas fa-exclamation-triangle"></i> Danger Zone</h2>
+    </div>
+
+```
+<div class="card-body">
+    <p style="color:#666;">Deleting this product is irreversible.</p>
+    <button class="btn btn-danger" onclick="confirmDelete({{ product.product_id }}, '{{ product.product_name }}')">
+        <i class="fas fa-trash"></i> Delete Product
+    </button>
+</div>
+```
+
+</div>
+
+<!-- ================= JS ================= -->
+
+<script>
+function confirmDelete(productId, productName) {
+    if (confirm(`Are you sure you want to permanently delete "${productName}"?`)) {
+        fetch(`/products/${productId}`, { method: 'DELETE' })
+            .then(() => window.location.href = '/products')
+            .catch(() => alert('Error deleting product'));
+    }
+}
+</script>
+
+{% endblock %}

@@ -1,15 +1,117 @@
 {% extends "layout.html" %}
 
-{% block title %}Add New Product{% endblock %}
+{% block title %}Add Product{% endblock %}
 
 {% block content %}
 <div class="header">
-    <h1>Add New Product</h1>
+    <div>
+        <h1>Add New Product</h1>
+        <p style="color:#666;">Add grocery, electronics, or any product</p>
+    </div>
     <a href="/products" class="btn btn-outline">
-        <i class="fas fa-arrow-left"></i> Back to Dashboard
+        <i class="fas fa-arrow-left"></i> Back
     </a>
 </div>
 
 <div class="card">
     <div class="card-header">
-        <h2><i class="fas fa-box"></i> Product Information</h2
+        <h2><i class="fas fa-box"></i> Product Details</h2>
+    </div>
+
+    <form method="post" action="/products/create" enctype="multipart/form-data">
+
+        <div class="form-row">
+            <div class="form-group">s
+                <label>Product Name *</label>
+                <input type="text" name="product_name" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label>Category *</label>
+                <select name="product_category" class="form-control" required>
+                    <option value="">Select Category</option>
+                    <option value="Grocery">Grocery</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Fashion">Fashion</option>
+                    <option value="Home">Home</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="product_description" rows="4" class="form-control"></textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Price *</label>
+                <input type="number" step="0.01" name="product_price" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label>Stock Quantity</label>
+                <input type="number" name="stock_in" value="0" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select name="product_status" class="form-control">
+                    <option value="Available">Available</option>
+                    <option value="Low Stock">Low Stock</option>
+                    <option value="Out of Stock">Out of Stock</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Supplier Name</label>
+                <input type="text" name="supplier_name" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Expiry Date</label>
+                <input type="date" name="expiry_date" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Offer</label>
+                <input type="text" name="offer" placeholder="10% Off" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Product Image</label>
+            <input type="file" name="product_image" accept="image/*"
+                   class="form-control" onchange="previewImage(this)">
+            <img id="imagePreview"
+                 style="display:none;margin-top:15px;width:150px;border-radius:10px;">
+        </div>
+
+        <div style="margin-top:30px;display:flex;gap:15px;">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Product
+            </button>
+
+            <a href="/products" class="btn btn-outline">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+function previewImage(input) {
+    const preview = document.getElementById("imagePreview");
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+            preview.style.display = "block";
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}
